@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一同看gtv_一同看gtv多人同步观影_一同看gtv同屏看片工具</title>
+<meta name="description" content="一同看gtv是一款多人同步观影工具，支持房间创建、实时进度同步、语音弹幕与片单共享，适合异地情侣、好友聚会与社群一起看片。">
+<meta name="keywords" content="一同看gtv,多人同步观影,同屏看片,一起看片工具,观影房间">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="一同看gtv｜异地同步观影的轻量解决方案">
+<meta property="og:description" content="创建观影房间，邀请好友输入房间号即可同屏播放，进度、暂停与语音实时对齐。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://images.unsplash.com">
+<style>
+:root{
+  --brand:#2f4bff;
+  --brand-2:#6f5cff;
+  --brand-deep:#16204d;
+  --ink:#12172b;
+  --ink-soft:#3b4363;
+  --muted:#6b7494;
+  --line:#dfe3f0;
+  --bg:#f5f7fd;
+  --surface:#ffffff;
+  --accent:#ff5d73;
+  --ok:#1fa97a;
+  --radius:16px;
+  --shadow:0 12px 34px rgba(22,32,77,.10);
+  --shadow-sm:0 4px 14px rgba(22,32,77,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{line-height:1.35;margin:0 0 .6em}
+p{margin:0 0 1em}
+ul{padding-left:1.2em}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(47,75,255,.18)}
+
+/* ---------- header ---------- */
+.site-header{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(1rem,3vw,2.2rem)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:68px}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.15rem;letter-spacing:.02em}
+.logo-mark{
+  width:36px;height:36px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:800;
+  box-shadow:0 6px 16px rgba(47,75,255,.35);
+}
+.nav{display:flex;align-items:center;gap:.35rem}
+.nav a{
+  padding:.5rem .8rem;border-radius:10px;font-size:.94rem;color:var(--ink-soft);
+  transition:background .2s,color .2s;
+}
+.nav a:hover{background:#eef1ff;color:var(--brand)}
+.nav a.is-active{background:#eaefff;color:var(--brand);font-weight:600}
+.nav-cta{
+  padding:.55rem 1.05rem;border-radius:999px;background:var(--brand);color:#fff!important;
+  font-weight:600;font-size:.92rem;box-shadow:0 8px 20px rgba(47,75,255,.28);
+}
+.nav-cta:hover{background:#1f38e0}
+.nav-toggle{
+  display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px;
+}
+.nav-toggle span{display:block;width:19px;height:2px;background:var(--ink);border-radius:2px;transition:.25s}
+.nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#1a2456 0%,#2f4bff 58%,#6f5cff 100%);
+  color:#fff;padding:clamp(3rem,7vw,5.6rem) 0 clamp(3rem,6vw,4.6rem);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 82% 18%,rgba(255,255,255,.22),transparent 46%),
+             radial-gradient(circle at 8% 88%,rgba(255,93,115,.28),transparent 44%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3.4rem);align-items:center;
+}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.1rem);font-weight:800;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:#ffd166}
+.hero-lead{font-size:clamp(1rem,1.5vw,1.12rem);color:rgba(255,255,255,.9);max-width:34em}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:600;
+  padding:.35rem .85rem;border-radius:999px;margin-bottom:1rem;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.78rem 1.5rem;border-radius:999px;font-weight:600;font-size:.96rem;cursor:pointer;
+  border:1px solid transparent;transition:transform .18s,box-shadow .18s,background .18s;
+}
+.btn-primary{background:#fff;color:var(--brand-deep);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.24)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.btn-ghost:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:clamp(1rem,3vw,2.4rem);margin-top:2.2rem}
+.hero-stats div strong{display:block;font-size:1.6rem;font-weight:800}
+.hero-stats div span{font-size:.85rem;color:rgba(255,255,255,.78)}
+
+.hero-visual{position:relative}
+.player-card{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);
+  border-radius:22px;padding:.9rem;box-shadow:0 26px 60px rgba(6,12,44,.4);
+  backdrop-filter:blur(6px);
+}
+.player-card img{border-radius:14px;aspect-ratio:16/10;object-fit:cover}
+.player-bar{display:flex;align-items:center;gap:.7rem;padding:.75rem .4rem .2rem;font-size:.82rem;color:rgba(255,255,255,.85)}
+.dot-live{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 4px rgba(61,220,151,.22)}
+.avatars{display:flex;margin-left:auto}
+.avatars img{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.7);margin-left:-8px;object-fit:cover}
+
+/* ---------- sections ---------- */
+section{padding:clamp(2.8rem,6vw,4.6rem) 0}
+.section-head{max-width:44rem;margin-bottom:2rem}
+.section-head h2{font-size:clamp(1.45rem,3vw,2.05rem);font-weight:800}
+.section-head p{color:var(--muted)}
+.kicker{color:var(--brand);font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem;display:block}
+
+/* feature grid */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.5rem;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#c9d2ff}
+.card h3{font-size:1.08rem}
+.card p{color:var(--ink-soft);font-size:.94rem;margin-bottom:0}
+.icon-badge{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:.9rem;
+  background:linear-gradient(135deg,#eaefff,#f2ecff);color:var(--brand);font-size:1.2rem;font-weight:800;
+}
+
+/* filter + posts */
+.filter-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.5rem}
+.chip{
+  padding:.42rem 1rem;border-radius:999px;border:1px solid var(--line);background:#fff;
+  color:var(--ink-soft);font-size:.88rem;cursor:pointer;transition:.18s;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip.is-on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.search-box{display:flex;gap:.5rem;margin-left:auto}
+.search-box input{
+  padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);font-size:.88rem;
+  min-width:11rem;background:#fff;color:var(--ink);
+}
+.search-box input::placeholder{color:#9aa2bd}
+.hint{font-size:.85rem;color:var(--muted);margin-bottom:1rem;min-height:1.4em}
+
+.post-list{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem}
+.post{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s;
+  display:flex;flex-direction:column;
+}
+.post:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.post img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.post-body{padding:1.2rem 1.3rem 1.1rem;display:flex;flex-direction:column;flex:1}
+.tag{display:inline-block;font-size:.76rem;font-weight:700;color:var(--brand);background:#eaeeff;padding:.16rem .6rem;border-radius:6px;margin-bottom:.6rem}
+.post h3{font-size:1.06rem}
+.post p{color:var(--ink-soft);font-size:.92rem}
+.post-foot{display:flex;align-items:center;gap:.7rem;margin-top:auto;padding-top:.8rem;border-top:1px dashed var(--line);flex-wrap:wrap}
+.mini-btn{
+  display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:#fff;
+  border-radius:999px;padding:.32rem .78rem;font-size:.82rem;color:var(--ink-soft);cursor:pointer;transition:.18s;
+}
+.mini-btn:hover{border-color:var(--brand);color:var(--brand)}
+.mini-btn.is-liked{background:#ffeef2;border-color:#ffc4d0;color:#e0304f;font-weight:600}
+.mini-btn.is-saved{background:#eafaf3;border-color:#b7e8d3;color:#158a60;font-weight:600}
+.mini-btn.is-copied{background:#eaefff;border-color:#c9d2ff;color:var(--brand)}
+
+/* steps */
+.steps{counter-reset:step;display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+.step{background:#fff;border-radius:var(--radius);padding:1.6rem 1.4rem;border:1px solid var(--line);position:relative;box-shadow:var(--shadow-sm)}
+.step::before{
+  counter-increment:step;content:"0" counter(step);
+  font-size:2.1rem;font-weight:800;color:#dfe4ff;display:block;line-height:1;margin-bottom:.6rem;
+}
+.step h3{font-size:1.05rem}
+.step p{font-size:.93rem;color:var(--ink-soft);margin:0}
+
+/* scene gallery */
+.scene-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.scene{position:relative;border-radius:var(--radius);overflow:hidden;background:#0d1330}
+.scene img{aspect-ratio:3/4;object-fit:cover;width:100%;transition:transform .5s}
+.scene:hover img{transform:scale(1.07)}
+.scene figcaption{
+  position:absolute;inset:auto 0 0 0;padding:1.2rem .9rem .85rem;color:#fff;font-size:.88rem;font-weight:600;
+  background:linear-gradient(180deg,transparent,rgba(9,14,40,.85));
+}
+
+/* FAQ */
+.faq{max-width:52rem}
+.faq-item{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:.7rem;overflow:hidden;box-shadow:var(--shadow-sm)}
+.faq-q{
+  width:100%;text-align:left;background:none;border:0;padding:1.05rem 1.2rem;font-size:.99rem;font-weight:600;
+  color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;
+}
+.faq-q:hover{color:var(--brand)}
+.faq-q .chev{transition:transform .25s;color:var(--brand);flex:none}
+.faq-item.is-open .chev{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-a-inner{padding:0 1.2rem 1.1rem;color:var(--ink-soft);font-size:.94rem}
+
+/* CTA band */
+.band{
+  background:linear-gradient(135deg,#16204d,#2f4bff);color:#fff;border-radius:24px;
+  padding:clamp(1.8rem,4vw,2.8rem);display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between;
+}
+.band h2{font-size:clamp(1.3rem,2.6vw,1.8rem);margin-bottom:.4rem}
+.band p{color:rgba(255,255,255,.85);margin:0;max-width:36em}
+
+/* footer */
+.site-footer{background:#101736;color:#c6cde8;padding:3rem 0 1.5rem;margin-top:1rem}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem}
+.site-footer h4{color:#fff;font-size:.95rem;margin-bottom:.9rem}
+.site-footer ul{list-style:none;padding:0;margin:0}
+.site-footer li{margin-bottom:.55rem;font-size:.9rem}
+.site-footer a:hover{color:#fff;text-decoration:underline}
+.footer-brand p{font-size:.9rem;color:#98a2c4;max-width:26em}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:2.2rem;padding-top:1.2rem;font-size:.82rem;color:#8892b2;display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between}
+
+/* toast + top */
+#toast{
+  position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1.2rem);
+  background:#16204d;color:#fff;padding:.7rem 1.2rem;border-radius:999px;font-size:.88rem;
+  box-shadow:0 12px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.28s;z-index:99;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toTop{
+  position:fixed;right:1.2rem;bottom:1.4rem;width:46px;height:46px;border-radius:50%;
+  border:0;background:var(--brand);color:#fff;font-size:1.05rem;cursor:pointer;
+  box-shadow:0 10px 24px rgba(47,75,255,.4);opacity:0;visibility:hidden;transition:.25s;z-index:80;
+}
+#toTop.show{opacity:1;visibility:visible}
+#toTop:hover{background:#1f38e0;transform:translateY(-3px)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1024px){
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .scene-row{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-visual{order:-1}
+  .nav-toggle{display:flex}
+  .nav{
+    position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:.2rem;
+    background:#fff;border-bottom:1px solid var(--line);padding:.7rem 1rem 1rem;
+    box-shadow:0 14px 30px rgba(22,32,77,.12);
+    max-height:0;overflow:hidden;padding-top:0;padding-bottom:0;transition:max-height .3s,padding .3s;
+  }
+  .nav.is-open{max-height:420px;padding-top:.7rem;padding-bottom:1rem}
+  .nav a{padding:.7rem .8rem}
+  .nav-cta{text-align:center;margin-top:.4rem}
+  .post-list{grid-template-columns:1fr}
+  .search-box{margin-left:0;width:100%}
+  .search-box input{flex:1;min-width:0}
+}
+@media (max-width:600px){
+  .grid-3,.grid-2,.steps,.scene-row{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .hero-stats{gap:1.2rem}
+  .hero-stats div strong{font-size:1.3rem}
+  .band{border-radius:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="#top" aria-label="一同看gtv 首页">
+      <span class="logo-mark">g</span>
+      <span>一同看gtv</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="展开导航菜单">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="mainNav" aria-label="主导航">
+      <a href="#features">核心能力</a>
+      <a href="#how">使用流程</a>
+      <a href="#scenes">观影场景</a>
+      <a href="#insights">观影笔记</a>
+      <a href="#faq">常见问题</a>
+      <a class="nav-cta" href="#start">免费开房间</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">异地同步观影 · 房间号一键进入</span>
+        <h1>一同看gtv：把<em>分散的屏幕</em>接成同一场电影</h1>
+        <p class="hero-lead">
+          一同看gtv 是一款面向异地情侣、家人与好友社群的多人同步观影工具。创建房间、发出房间号，几秒钟内所有人的播放进度、暂停、快进与音量提示全部对齐；配合语音弹幕与共享片单，让相隔千里的人依然能为一处转折同时屏息。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">立即创建观影房间</a>
+          <a class="btn btn-ghost" href="#how">查看三步使用流程</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>0.3s</strong><span>指令同步延迟</span></div>
+          <div><strong>12人</strong><span>单房间推荐上限</span></div>
+          <div><strong>4K</strong><span>支持高分片源</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="player-card">
+          <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80" alt="一同看gtv观影房间中多名成员同步观看同一部电影的画面" loading="eager" width="900" height="563">
+          <div class="player-bar">
+            <span class="dot-live"></span>
+            <span>房间 #8821 同步中 · 03:14 / 126:40</span>
+            <span class="avatars">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=70" alt="一同看gtv房间成员头像一" width="40" height="40" loading="lazy">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=70" alt="一同看gtv房间成员头像二" width="40" height="40" loading="lazy">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=70" alt="一同看gtv房间成员头像三" width="40" height="40" loading="lazy">
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Why 一同看gtv</span>
+        <h2>同步观影，难点从来不是"放着同一部片"</h2>
+        <p>真正的多人同步观影，需要在网络波动、片源差异、设备型号各不相同的条件下，让每个人的画面与声音停在同一帧。一同看gtv 把这件事拆成六项可验证的能力。</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon-badge">⏱</div>
+          <h3>帧级进度对齐</h3>
+          <p>房间内任何一位成员按下暂停、拖动进度条或调整倍速，其余端在 300 毫秒内跟随。断线重连后自动补齐错过的区间，不必从头再播。</p>
+        </article>
+        <article class="card">
+          <div class="icon-badge">🎙</div>
+          <h3>语音弹幕双通道</h3>
+          <p>声音轻、打字慢，两种方式可同时开启。语音支持一键静音与半开麦，弹幕按时间轴定位，回看时能看到"这一段大家说了什么"。</p>
+        </article>
+        <article class="card">
+          <div class="icon-badge">📋</div>
+          <h3>共享片单与排期</h3>
+          <p>把想一起看的作品加入房间片单，设定放映时间，到点自动提醒成员入场。片单可在房间之间复用，帮社群维持稳定的观影节奏。</p>
+        </article>
+        <article class="card">
+          <div class="icon-badge">🔒</div>
+          <h3>房间口令与准入</h3>
+          <p>公开房间凭房间号直入，私密房间可设置四位口令与房主审核。房主拥有移除成员、锁定房间与投放置顶公告的权限。</p>
+        </article>
+        <article class="card">
+          <div class="icon-badge">📶</div>
+          <h3>弱网自适应</h3>
+          <p>上行受限时自动降低心跳频率并切换为拉取模式，保证进度不漂移；清晰度按带宽分档，避免一人卡顿拖慢整间房。</p>
+        </article>
+        <article class="card">
+          <div class="icon-badge">💬</div>
+          <h3>观影复盘卡</h3>
+          <p>放映结束后生成房间小结：总时长、发言最多的时间点、共同标记的名场面与片单完成率，适合分享给没赶上的朋友。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">三步开始</span>
+        <h2>从想看到看完，只需三个动作</h2>
+        <p>一同看gtv 不要求所有成员安装同一款设备，也不需要事先约定谁来做"主持"。房间建好之后，同步由服务端统一协调。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>创建房间并选择片源</h3>
+          <p>在首页点击创建房间，填入本次要看的片名与时长，系统生成六位房间号与一个可分享的链接。片源可以是平台内片库，也可以是你已经获得授权的本地文件。</p>
+        </div>
+        <div class="step">
+          <h3>邀请成员进入同一个房间</h3>
+          <p>把房间号或链接发到聊天窗口，成员打开后直接落座。私密房间会要求输入口令。入场时系统会检测各自网络状态并提示建议清晰度，减少开场后的重新缓冲。</p>
+        </div>
+        <div class="step">
+          <h3>由任意一端发起播放</h3>
+          <p>房主或受信任的成员点击播放，其余终端自动就位。观影过程中进度、暂停与音量提示保持同步，弹幕与语音频道同时开启，结束后可领取观影复盘卡。</p>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:1.6rem">
+        <article class="card">
+          <h3>适合远程陪伴的日常放映</h3>
+          <p>异地情侣常常遇到"同一时间打开同一部片，却总差着几分钟"的尴尬。一同看gtv 的实时对齐让两人像坐在同一张沙发上，连暂停去倒水都同步发生，聊天不会再出现"你看到哪了"的反复确认。</p>
+        </article>
+        <article class="card">
+          <h3>适合社群组织的固定影会</h3>
+          <p>兴趣社群每周一场的线上影会，往往卡在协调时间与散场后没有记录。共享片单负责排期，复盘卡负责留存，房间设置为允许中途加入，迟到成员也能迅速跟上主线剧情。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENES -->
+  <section id="scenes" style="background:#fff;border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">场景</span>
+        <h2>四种最常被使用的观影场景</h2>
+        <p>同步观影工具的价值不在参数，而在它是否真的嵌进了人们的晚间安排里。以下场景来自房间号与小房间的真实使用习惯整理。</p>
+      </div>
+      <div class="scene-row">
+        <figure class="scene">
+          <img src="https://images.unsplash.com/photo-1521540154204-94c41556248e?auto=format&fit=crop&w=600&q=80" alt="情侣在各自城市通过一同看gtv同步观看电影的夜晚场景" width="600" height="800" loading="lazy">
+          <figcaption>跨城情侣的晚安放映</figcaption>
+        </figure>
+        <figure class="scene">
+          <img src="https://images.unsplash.com/photo-1567593810070-7a3d471af022?auto=format&fit=crop&w=600&q=80" alt="好友社群聚在屏幕前用一同看gtv举行线上影会" width="600" height="800" loading="lazy">
+          <figcaption>影迷社群的固定影会</figcaption>
+        </figure>
+        <figure class="scene">
+          <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=600&q=80" alt="家人围坐在一同看gtv房间里一起观看纪录片" width="600" height="800" loading="lazy">
+          <figcaption>分隔两地的家庭周末</figcaption>
+        </figure>
+        <figure class="scene">
+          <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80" alt="一同看gtv房间内成员用弹幕讨论剧情转折的界面" width="600" height="800" loading="lazy">
+          <figcaption>弹幕拉满的剧情讨论夜</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="insights">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">观影笔记</span>
+        <h2>一同看gtv 房间里的观察与记录</h2>
+        <p>同步观影改变了观看的节奏，也改变了讨论的方式。下面这些笔记来自真实房间的放映后复盘，话题涵盖片源、设备、礼仪与社群运营。</p>
+      </div>
+
+      <div class="filter-bar" role="toolbar" aria-label="笔记筛选">
+        <button class="chip is-on" data-filter="all">全部</button>
+        <button class="chip" data-filter="device">设备网络</button>
+        <button class="chip" data-filter="source">片源选择</button>
+        <button class="chip" data-filter="rule">房间礼仪</button>
+        <button class="chip" data-filter="community">社群运营</button>
+        <div class="search-box">
+          <label class="sr-only" for="searchInput" style="position:absolute;left:-9999px">搜索观影笔记</label>
+          <input id="searchInput" type="search" placeholder="搜索笔记关键词…" autocomplete="off">
+        </div>
+      </div>
+      <p class="hint" id="filterHint" aria-live="polite">共 6 篇笔记，点击标签筛选或输入关键词。</p>
+
+      <div class="post-list" id="postList">
+        <article class="post" data-cat="device">
+          <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=800&q=80" alt="一同看gtv在电视与手机多端同步播放的设备测试场景" width="800" height="450" loading="lazy">
+          <div class="post-body">
+            <span class="tag">设备网络</span>
+            <h3>多端混编房间：电视当主屏，手机当遥控</h3>
+            <p>把大屏作为播放端、手机作为控制端，是稳定性最高的一种组合。电视负责渲染 4K 画面，手机只发送控制指令，网络抖动对主屏的干扰最小。需要注意的是，控制端开启语音时建议使用耳机的麦克风，避免手机与电视扬声器形成回声。</p>
+            <div class="post-foot">
+              <button class="mini-btn like-btn" data-count="128">♡ 128</button>
+              <button class="mini-btn save-btn">☆ 收藏</button>
+              <button class="mini-btn copy-btn" data-url="#insights">⧉ 复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="post" data-cat="source">
+          <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80" alt="一同看gtv房间选择黄昏题材电影片源的画面" width="800" height="450" loading="lazy">
+          <div class="post-body">
+            <span class="tag">片源选择</span>
+            <h3>片源差异是同步失败的第一个原因</h3>
+            <p>同一部电影不同发行版本的片头长度可能相差十几秒，房间内各自加载不同版本，进度条就会一直互相拉扯。经验做法是入场前统一片源标识，并让房主在开播时先暂停三十秒做一次手动对齐，误差能稳定收敛到一帧之内。</p>
+            <div class="post-foot">
+              <button class="mini-btn like-btn" data-count="96">♡ 96</button>
+              <button class="mini-btn save-btn">☆ 收藏</button>
+              <button class="mini-btn copy-btn" data-url="#insights">⧉ 复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="post" data-cat="rule">
+          <img src="https://images.unsplash.com/photo-1512070679279-8988d32161be?auto=format&fit=crop&w=800&q=80" alt="一同看gtv房间中成员讨论观影礼仪的线上交流场景" width="800" height="450" loading="lazy">
+          <div class="post-body">
+            <span class="tag">房间礼仪</span>
+            <h3>房间礼仪的三条底线</h3>
+            <p>不同步拖动进度条、不在关键反转处剧透、语音说话前先确认对方是否已戴耳机，是房间运行中被反复提到的三条底线。多数冲突并不是技术问题，而是有人为了"回看一个镜头"把整间房拉走了两分钟。房主可在房间设置中开启"仅房主可拖动"。</p>
+            <div class="post-foot">
+              <button class="mini-btn like-btn" data-count="74">♡ 74</button>
+              <button class="mini-btn save-btn">☆ 收藏</button>
+              <button class="mini-btn copy-btn" data-url="#insights">⧉ 复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="post" data-cat="community">
+          <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=80" alt="一同看gtv社群影会组织者安排固定放映计划的场景" width="800" height="450" loading="lazy">
+          <div class="post-body">
+            <span class="tag">社群运营</span>
+            <h3>每周一场影会，如何让参与率不再掉队</h3>
+            <p>固定时间、固定时长、固定主持人，是影会能持续三个月的关键。片单提前两周围绕一个主题排布，结束后十分钟内发出复盘卡，下一场的话题自然接上。加入"迟到可入"的房间设置之后，中途加入的成员占比明显提高，整体参与感反而更稳。</p>
+            <div class="post-foot">
+              <button class="mini-btn like-btn" data-count="211">♡ 211</button>
+              <button class="mini-btn save-btn">☆ 收藏</button>
+              <button class="mini-btn copy-btn" data-url="#insights">⧉ 复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="post" data-cat="device">
+          <img src="https://images.unsplash.com/photo-1517672651691-24622a91b550?auto=format&fit=crop&w=800&q=80" alt="一同看gtv在弱网环境下调整清晰度的设置界面" width="800" height="450" loading="lazy">
+          <div class="post-body">
+            <span class="tag">设备网络</span>
+            <h3>弱网房间的清晰度妥协方案</h3>
+            <p>带宽不足时，最有效的做法不是各自降清晰度，而是整间房统一降一档。不同清晰度之间的帧率差异会造成进度校正抖动，统一之后同步指令变得非常干净。家用宽带建议在放映期间暂停后台上传任务，延迟往往能从两百毫秒回落到六十毫秒。</p>
+            <div class="post-foot">
+              <button class="mini-btn like-btn" data-count="58">♡ 58</button>
+              <button class="mini-btn save-btn">☆ 收藏</button>
+              <button class="mini-btn copy-btn" data-url="#insights">⧉ 复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="post" data-cat="source">
+          <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=800&q=80" alt="一同看gtv共享片单中按主题排列的多部影片" width="800" height="450" loading="lazy">
+          <div class="post-body">
+            <span class="tag">片源选择</span>
+            <h3>用主题片单替代单部约片</h3>
+            <p>只约一部片，往往约成一次；围绕主题排四到六部作品，才能约成一个习惯。把片单放进房间后，成员可以提前标记有兴趣的条目，房主据此决定放映顺序。长片与短片的搭配也很重要，一个三十分钟的短片常被用来作为暖场。</p>
+            <div class="post-foot">
+              <button class="mini-btn like-btn" data-count="143">♡ 143</button>
+              <button class="mini-btn save-btn">☆ 收藏</button>
+              <button class="mini-btn copy-btn" data-url="#insights">⧉ 复制链接</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-2" style="margin-top:1.8rem">
+        <article class="card">
+          <h3>关于版权与授权的提醒</h3>
+          <p>一同看gtv 作为同步播放的协调工具，本身不提供未经授权的影视内容。房间所使用的片源应来自合法授权渠道，或用户自行持有合法权的本地文件。公共房间应避免投放未经许可的内容，也请不要把房间链接扩散至公开网络，以降低合规风险。</p>
+        </article>
+        <article class="card">
+          <h3>关于数据与隐私</h3>
+          <p>房间内的语音与弹幕默认在放映结束后清理，复盘卡仅统计时长与互动量，不保留具体发言内容。房间口令与成员名单对房主可见，普通成员只能看到昵称与头像。关闭房间后，链接会立即失效。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:#fff;border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">常见问题</span>
+        <h2>使用一同看gtv 前，你可能想知道的几件事</h2>
+      </div>
+      <div class="faq" id="faqList">
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            <span>一同看gtv 需要每位成员都安装同一款设备吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">不需要。一同看gtv 支持手机、平板、电脑与电视端混合入场，房间进度由服务端统一协调，不同设备只需连接到同一房间号即可。建议主屏使用大屏设备，控制与语音交给手机。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            <span>同步延迟一般是多少，会越看越偏吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">常规网络环境下指令同步延迟约 0.3 秒。系统每隔一段时间会做一次心跳校准，长时间放映出现漂移时会自动拉回，不需要手动重进房间。弱网环境下建议整间房统一降低一档清晰度。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            <span>房间可以中途加入吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">可以。房主可在房间设置中允许"迟到可入"，新成员进入后会直接落到当前进度并看到此前标记的名场面。若希望严格控制秩序，也可将房间设为仅审核通过后可进入。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            <span>一个房间最多能容纳多少人？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">技术上可容纳更多成员，但为保证语音清晰与弹幕可读，推荐单房间不超过 12 人。人数较多的社群建议拆分为多个小房间，用同一份片单统一排期，再在结束后汇总复盘。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            <span>语音频道会不会互相干扰？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">语音支持半开麦与一键静音，房主可开启"发言排队"模式，同一时间只有一位成员占用主声道。扬声器外放容易造成回声，建议佩戴耳机参与语音，弹幕通道不受影响。</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="start">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>今晚就开一间房，把屏幕接在一起</h2>
+          <p>输入片名创建房间，把房间号发给想看同一部片的人。进度、声音与讨论会自己走到同一个位置。</p>
+        </div>
+        <a class="btn btn-primary" href="#top">创建我的观影房间</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4>一同看gtv</h4>
+        <p>一同看gtv 是多人同步观影的开房间工具，支持房间号直入、实时进度对齐、语音弹幕与共享片单，让异地陪伴与社群影会更简单、更稳定。</p>
+      </div>
+      <div>
+        <h4>产品</h4>
+        <ul>
+          <li><a href="#features">核心能力</a></li>
+          <li><a href="#how">使用流程</a></li>
+          <li><a href="#scenes">观影场景</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>内容</h4>
+        <ul>
+          <li><a href="#insights">观影笔记</a></li>
+          <li><a href="#faq">常见问题</a></li>
+          <li><a href="#start">开一间房</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>说明</h4>
+        <ul>
+          <li><a href="#insights">版权提醒</a></li>
+          <li><a href="#insights">数据与隐私</a></li>
+          <li><a href="#faq">房间规则</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 一同看gtv · 多人同步观影工具</span>
+      <span>房间动画演示页 · 片源请使用合法授权内容</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<button id="toTop" aria-label="回到页面顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 移动端导航折叠 ---------- */
+  var navToggle = document.getElementById('navToggle');
+  var nav = document.getElementById('mainNav');
+  navToggle.addEventListener('click', function(){
+    var open = nav.classList.toggle('is-open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', function(e){
+    if(e.target.tagName === 'A' && nav.classList.contains('is-open')){
+      nav.classList.remove('is-open');
+      navToggle.setAttribute('aria-expanded','false');
+    }
+  });
+
+  /* ---------- Toast ---------- */
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2000);
+  }
+
+  /* ---------- 筛选 + 搜索 ---------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var posts = Array.prototype.slice.call(document.querySelectorAll('#postList .post'));
+  var searchInput = document.getElementById('searchInput');
+  var filterHint = document.getElementById('filterHint');
+  var activeFilter = 'all';
+
+  function applyFilter(){
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var visible = 0;
+    posts.forEach(function(p){
+      var matchCat = (activeFilter === 'all') || (p.dataset.cat === activeFilter);
+      var text = p.textContent.toLowerCase();
+      var matchQ = !q || text.indexOf(q) > -1;
+      var show = matchCat && matchQ;
+      p.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    if(visible === 0){
+      filterHint.textContent = '没有匹配的笔记，换个关键词或切换标签试试。';
+    }else{
+      filterHint.textContent = '当前显示 ' + visible + ' 篇笔记（共 ' + posts.length + ' 篇）。';
+    }
+  }
+
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      chips.forEach(function(x){ x.classList.remove('is-on'); });
+      c.classList.add('is-on');
+      activeFilter = c.dataset.filter;
+      applyFilter();
+    });
+  });
+  searchInput.addEventListener('input', applyFilter);
+
+  /* ---------- 点赞 / 收藏 / 复制 ---------- */
+  posts.forEach(function(p){
+    var likeBtn = p.querySelector('.like-btn');
+    var saveBtn = p.querySelector('.save-btn');
+    var copyBtn = p.querySelector('.copy-btn');
+
+    if(likeBtn){
+      var base = parseInt(likeBtn.dataset.count, 10) || 0;
+      var liked = false;
+      likeBtn.addEventListener('click', function(){
+        liked = !liked;
+        likeBtn.classList.toggle('is-liked', liked);
+        likeBtn.textContent = (liked ? '♥ ' : '♡ ') + (liked ? base + 1 : base);
+        if(liked) showToast('已点赞，感谢你的支持');
+      });
+    }
+
+    if(saveBtn){
+      var saved = false;
+      saveBtn.addEventListener('click', function(){
+        saved = !saved;
+        saveBtn.classList.toggle('is-saved', saved);
+        saveBtn.textContent = saved ? '★ 已收藏' : '☆ 收藏';
+        showToast(saved ? '已加入收藏' : '已取消收藏');
+      });
+    }
+
+    if(copyBtn){
+      copyBtn.addEventListener('click', function(){
+        var url = location.href.split('#')[0] + (copyBtn.dataset.url || '');
+        var done = function(){
+          copyBtn.classList.add('is-copied');
+          copyBtn.textContent = '✓ 已复制';
+          showToast('链接已复制到剪贴板');
+          setTimeout(function(){
+            copyBtn.classList.remove('is-copied');
+            copyBtn.textContent = '⧉ 复制链接';
+          }, 1800);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(url).then(done).catch(function(){
+            showToast('复制受限，请手动复制地址栏链接');
+          });
+        }else{
+          var ta = document.createElement('textarea');
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          try{ document.execCommand('copy'); done(); }
+          catch(e){ showToast('复制受限，请手动复制地址栏链接'); }
+          document.body.removeChild(ta);
+        }
+      });
+    }
+  });
+
+  /* ---------- FAQ 展开折叠 ---------- */
+  var faqItems = Array.prototype.slice.call(document.querySelectorAll('.faq-item'));
+  faqItems.forEach(function(item){
+    var q = item.querySelector('.faq-q');
+    var a = item.querySelector('.faq-a');
+    q.addEventListener('click', function(){
+      var open = item.classList.contains('is-open');
+      faqItems.forEach(function(other){
+        other.classList.remove('is-open');
+        other.querySelector('.faq-q').setAttribute('aria-expanded','false');
+        other.querySelector('.faq-a').style.maxHeight = '0px';
+      });
+      if(!open){
+        item.classList.add('is-open');
+        q.setAttribute('aria-expanded','true');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* ---------- 回到顶部 ---------- */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 480) toTop.classList.add('show');
+    else toTop.classList.remove('show');
+  }, {passive:true});
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* ---------- 导航高亮 ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var sections = navLinks.map(function(a){
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+  var navObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        navLinks.forEach(function(l){
+          var target = document.querySelector(l.getAttribute('href'));
+          l.classList.toggle('is-active', target === en.target);
+        });
+      }
+    });
+  }, {rootMargin:'-45% 0px -50% 0px'});
+  sections.forEach(function(s){ navObs.observe(s); });
+
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebSite",
+  "name":"一同看gtv",
+  "alternateName":"一同看gtv 多人同步观影",
+  "description":"一同看gtv 是多人同步观影工具，支持房间创建、实时进度同步、语音弹幕与共享片单，适合异地情侣、好友聚会与社群影会。",
+  "inLanguage":"zh-CN",
+  "dateModified":"2026-12-03",
+  "potentialAction":{
+    "@type":"SearchAction",
+    "target":"https://example.com/?s={search_term_string}",
+    "query-input":"required name=search_term_string"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Organization",
+  "name":"一同看gtv",
+  "url":"https://example.com/",
+  "description":"一同看gtv 提供多人同步观影房间服务，支持进度对齐、语音弹幕与共享片单。",
+  "foundingDate":"2021"
+}
+</script>
+
+</body>
+</html>
